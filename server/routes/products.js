@@ -18,4 +18,38 @@ router.post('/', (req, res) => {
     res.status(201).json({ id: result.lastInsertRowid, name, category_id, price, expected_quantity}); 
 }); 
 
+router.put('/:id', (req,res) => {
+    const { name, category_id, price, expected_quantity } = req.body;
+
+    const stmt = db.prepare( `
+        UPDATE products
+        SET name = ?, category_id = ?, price = ?, expected_quantity = ?
+        WHERE id = ?
+        `);
+
+        const result = stmt.run(name, category_id, price, expected_quantity, req.params.id);
+
+        if (result.changes === 0) {
+            return res.status(404).json({error: 'Product not found' }); 
+        }
+
+        res.json({ id: req.params.id, name, category_id, price, expected_quantity});
+
+      });
+
+    router.delete('/:id', (req,res) => {
+        const stmt = db.prepare('DELETE FROM products WHERE id =?');
+        const result = stmt.run(req.params.id);
+
+        if (result.changes === 0){
+            return res.status(404).json({error: 'Product not found'});
+        }
+
+        res.status(204).send(); 
+    }); 
+
+ 
+
+
+
 module.exports = router; 
